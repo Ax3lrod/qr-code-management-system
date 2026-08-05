@@ -1,7 +1,8 @@
 import mongoose from 'mongoose';
-import { DBAdapter } from '../adapter';
+import { DBAdapter, UpdateQRDto } from '../adapter';
 import { QRRecordModel } from '../models/QRRecord';
 import { QRRecord, ScanLog, QRListFilters } from '../../types';
+
 
 let isConnected = false;
 
@@ -23,6 +24,21 @@ export class MongoAdapter implements DBAdapter {
     await connectMongo();
     const record = await QRRecordModel.findOne({ uniqueCode }).lean();
     return record as unknown as QRRecord | null;
+  }
+
+  async updateQR(uniqueCode: string, data: UpdateQRDto): Promise<QRRecord | null> {
+    await connectMongo();
+    const updated = await QRRecordModel.findOneAndUpdate(
+      { uniqueCode },
+      { $set: { ...data, updatedAt: new Date() } },
+      { new: true, lean: true }
+    );
+    return updated as unknown as QRRecord | null;
+  }
+
+  async deleteQR(uniqueCode: string): Promise<void> {
+    await connectMongo();
+    await QRRecordModel.deleteOne({ uniqueCode });
   }
 
   async incrementScan(uniqueCode: string, log: ScanLog): Promise<void> {

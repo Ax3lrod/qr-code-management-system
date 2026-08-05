@@ -1,4 +1,5 @@
-import { DBAdapter } from '../adapter';
+import { DBAdapter, UpdateQRDto } from '../adapter';
+
 import { QRRecord, ScanLog, QRListFilters } from '../../types';
 import { createClient } from '@supabase/supabase-js';
 
@@ -23,6 +24,23 @@ export class SupabaseAdapter implements DBAdapter {
       .from('qr_records').select('*').eq('uniqueCode', uniqueCode).single();
     if (error && error.code !== 'PGRST116') throw error;
     return (record as QRRecord) || null;
+  }
+
+  async updateQR(uniqueCode: string, data: UpdateQRDto): Promise<QRRecord | null> {
+    const supabase = getSupabase();
+    const { data: updated, error } = await supabase
+      .from('qr_records')
+      .update({ ...data, updatedAt: new Date().toISOString() })
+      .eq('uniqueCode', uniqueCode)
+      .select()
+      .single();
+    if (error) throw error;
+    return (updated as QRRecord) || null;
+  }
+
+  async deleteQR(uniqueCode: string): Promise<void> {
+    const supabase = getSupabase();
+    await supabase.from('qr_records').delete().eq('uniqueCode', uniqueCode);
   }
 
   async incrementScan(uniqueCode: string, log: ScanLog): Promise<void> {

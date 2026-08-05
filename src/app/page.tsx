@@ -2,13 +2,14 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
-  Link2, Tag, Layers, Square, Circle, RectangleHorizontal,
+  Link2, Layers, Square, Circle, RectangleHorizontal,
   Palette, Shield, Ruler, Image as ImageIcon, Download,
   ExternalLink, CheckCircle2, AlertTriangle, Printer,
   Grid2X2, Wand2, RotateCcw, Eye, RefreshCw, Loader2,
   ScanLine, FileJson, TriangleAlert, X, Plus, Minus,
-  ChevronRight, Settings2, Layout,
+  ChevronRight, Settings2, Layout, Database,
 } from "lucide-react";
+import { ManagementTab } from "./ManagementTab";
 
 // ─── Types ──────────────────────────────────────────────────────────────────
 type DotShape = "square" | "dots" | "rounded" | "classy" | "classy-rounded" | "extra-rounded";
@@ -16,7 +17,7 @@ type EyeOuter = "square" | "rounded";
 type EyeInner = "square" | "dot" | "rounded";
 type OverallShape = "square" | "circle" | "rounded-rectangle";
 type ErrorCorrection = "L" | "M" | "Q" | "H";
-type Tab = "generator" | "print";
+type Tab = "generator" | "print" | "manage";
 
 interface QRConfig {
   originalUrl: string;
@@ -171,7 +172,8 @@ export default function Home() {
         <nav className="flex gap-1 p-1 rounded-xl bg-white/5 border border-white/8">
           {([
             { id: "generator", label: "Generator", Icon: Wand2 },
-            { id: "print",     label: "Print Layout", Icon: Printer },
+          { id: "print",     label: "Print Layout", Icon: Printer },
+          { id: "manage",   label: "Manage",       Icon: Database },
           ] as const).map(({ id, label, Icon }) => (
             <button
               key={id}
@@ -203,7 +205,7 @@ export default function Home() {
       )}
 
       <div className="p-6">
-        {tab === "generator" ? <GeneratorTab /> : <PrintLayoutTab />}
+        {tab === "generator" ? <GeneratorTab /> : tab === "print" ? <PrintLayoutTab /> : <ManagementTab />}
       </div>
     </div>
   );
