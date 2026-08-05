@@ -1,0 +1,612 @@
+
+
+					Technical Assessment | Backend Developer  
+					TalentYug Private Limited  
+					TECHNICAL ASSESSMENT  
+					Backend Developer — QR Code Management System  
+					Company  
+					Role  
+					TalentYug Private Limited  
+					Backend Developer (Next.js)  
+					Assessment Type  
+					Submission Deadline  
+					Date of Issue  
+					Take-Home Project  
+					Within 3 (Three) Calendar Days of Receipt  
+					___________________________  
+					___________________________  
+					___________________________  
+					Candidate Name  
+					Candidate Email  
+					IMPORTANT — READ BEFORE STARTING  
+					⚠
+					1. You have exactly 3 calendar days from the date this document is received to complete and  
+					submit the project.  
+					2. Late submissions will not be evaluated under any circumstance unless a prior written  
+					extension is granted.  
+					3. This assessment is strictly individual. Do not collaborate with other candidates.  
+					4. AI-assisted coding tools (Copilot, ChatGPT, etc.) are permitted only as productivity aids.  
+					You must be able to explain every line of your code during the review interview.  
+					5. Plagiarism or submission of pre-existing public repositories will result in immediate  
+					disqualification.  
+					1. Overview & Project Brief  
+					You are required to design and build a fully functional QR Code Generator and Management  
+					System as a web application. This is not a simple QR code library wrapper — it is a complete,  
+					production-ready system that demonstrates your ability to architect complex backend logic,  
+					manage databases, handle unique record tracking, and build clean, maintainable APIs.  
+					The system you build will allow users — typically businesses or operations teams — to generate  
+					highly customized QR codes, attach unique traceable identifiers to each one, verify the authenticity  
+					of any QR code later, and prepare them for bulk printing on sticker sheets in standard paper  
+					formats.  
+					Read every section of this document carefully before writing a single line of code. The  
+					requirements are interconnected, and missing one part will affect others.  
+					Confidential — TalentYug Private Limited — Page 1 of 12  
+
+					Technical Assessment | Backend Developer  
+					TalentYug Private Limited  
+					2. Technology Stack Requirements  
+					You must use the following technologies. Deviation from this stack without prior written approval  
+					will lead to score deductions.  
+					2.1 Mandatory Technologies  
+					•
+					•
+					•
+					•
+					Framework: Next.js 14+ (App Router preferred; Pages Router acceptable if justified)  
+					Language: TypeScript (strict mode enabled)  
+					Primary Database: MongoDB (via Mongoose or the native MongoDB driver)  
+					Secondary / Alternative DB: Supabase (PostgreSQL) — the system must support at least  
+					one of these two, but bonus marks are awarded if both are implemented with a runtime-  
+					switchable adapter pattern  
+					•
+					•
+					QR Code Generation Library: qrcode, qr-code-styling, or any well-maintained npm package  
+					— you must justify your choice in the README  
+					Image Processing: sharp or canvas (for logo embedding, shape masking, and print layout  
+					composition)  
+					•
+					•
+					Unique ID Generation: nanoid or uuid — no custom random string generators  
+					API Style: RESTful JSON API built with Next.js API Routes or Route Handlers  
+					2.2 Recommended but Not Mandatory  
+					•
+					•
+					•
+					•
+					Zod — for API request schema validation  
+					Tailwind CSS — for the UI  
+					Prisma — if using Supabase as the primary DB  
+					Jest or Vitest — for unit tests (adds bonus marks)  
+					Confidential — TalentYug Private Limited — Page 2 of 12  
+
+					Technical Assessment | Backend Developer  
+					TalentYug Private Limited  
+					3. Detailed Feature Requirements  
+					This section describes every feature your system must implement. Each sub-section is a distinct  
+					feature area. Implement all mandatory items. Optional items earn bonus marks.  
+					3.1 QR Code Generation with Full Customization  
+					The core of the system is the QR code generator. Users must be able to configure every visual  
+					aspect of the QR code before generating it. The following options must all be exposed via the API  
+					(and ideally via a UI form as well):  
+					3.1.1 Content / Data  
+					•
+					•
+					The user provides the URL or text string to be encoded inside the QR code.  
+					Maximum allowed length: 2048 characters. Validate this on the server side and return a  
+					clear error if exceeded.  
+					•
+					The encoded URL should NOT be the raw user-provided URL. Instead, it must be a  
+					system-generated tracking URL in the format: https://<your-domain>/verify/<uniqueCode>.  
+					This tracking URL is what gets embedded in the QR code, so that when someone scans  
+					the code, they land on your verification endpoint, which then logs the scan and optionally  
+					redirects to the original URL.  
+					3.1.2 Dot / Module Shape  
+					Each small square in a QR code is called a 'dot' or 'module.' The system must support at least the  
+					following dot shape options:  
+					•
+					•
+					•
+					•
+					•
+					•
+					Square (default)  
+					Rounded (slightly rounded corners)  
+					Dots (fully circular dots)  
+					Classy (square with inner rounded cut)  
+					Classy-Rounded (combination)  
+					Extra-Rounded (heavily rounded)  
+					The selected dot style must be stored alongside the QR record in the database so that the code  
+					can be regenerated identically if needed.  
+					3.1.3 Corner / Eye Shape  
+					The three large squares in the corners of a QR code are called 'finder patterns' or 'eyes.' The  
+					system must allow the user to independently set:  
+					•
+					•
+					Outer eye shape: Square or Rounded  
+					Inner eye shape (the dot inside the eye): Square, Dot, or Rounded  
+					3.1.4 Colors  
+					•
+					•
+					•
+					Foreground color (the dark part of the QR): any valid hex color, e.g. #000000  
+					Background color: any valid hex color or fully transparent  
+					Gradient support (optional, earns bonus marks): linear or radial gradient on the foreground  
+					dots with configurable start and end colors  
+					3.1.5 Overall QR Code Shape / Mask  
+					Confidential — TalentYug Private Limited — Page 3 of 12  
+
+					Technical Assessment | Backend Developer  
+					TalentYug Private Limited  
+					By default, a QR code is a square. Your system must support generating the QR image in the  
+					following overall outer shapes by applying a clipping mask after the QR is generated:  
+					•
+					•
+					•
+					Square (default, no clip)  
+					Circle (the QR is clipped to a circular boundary)  
+					Rounded Rectangle (configurable corner radius)  
+					This is achieved in image processing (sharp or canvas). The QR is generated as a square first,  
+					then the image is composited onto a canvas of the chosen shape. Document exactly how this was  
+					implemented in your README.  
+					3.1.6 Embedded Logo / Image  
+					The system must allow an optional image (company logo or icon) to be placed in the center of the  
+					QR code. The following rules apply:  
+					•
+					•
+					•
+					The logo must be uploaded by the user (multipart/form-data endpoint) or provided as a  
+					URL.  
+					The logo must be resized proportionally and must not exceed 25% of the QR code's total  
+					area — exceeding this threshold makes the QR unscannable.  
+					The logo must have a white or configurable-color padding/border around it so it does not  
+					directly touch the QR dots.  
+					•
+					•
+					The logo placement is always center. Off-center logo placement is not required.  
+					If no logo is provided, the QR code is generated without one.  
+					3.1.7 Size & Format  
+					•
+					The QR code image size must be configurable: minimum 200px x 200px, maximum 2000px  
+					x 2000px.  
+					•
+					•
+					Output format: PNG is mandatory. SVG export is a bonus.  
+					Error correction level must be configurable: L (7%), M (15%), Q (25%), H (30%). Default to  
+					H when a logo is used.  
+					3.2 Unique Code & Record Tracking System  
+					This is the most critical backend feature. Every single QR code generated by this system must be  
+					uniquely identified, stored, and trackable. Here is the full specification:  
+					3.2.1 Unique Code Generation  
+					•
+					•
+					•
+					When a QR code generation request is received, before the image is generated, a unique  
+					alphanumeric code (called the QR Unique Code or QUC) must be generated.  
+					Format: 12-character alphanumeric string, uppercase, e.g. A3K9PL2WXZ01. Use nanoid or  
+					uuid-based generation.  
+					Guarantee of uniqueness: Before inserting into the database, check that this code does not  
+					already exist. Retry up to 5 times if a collision occurs. If still not unique after 5 retries, return  
+					a 500 error.  
+					•
+					The QUC is embedded in the tracking URL: https://<your-domain>/verify/<QUC>  
+					3.2.2 Database Record Structure  
+					Each generated QR code must produce a record in the database with the following fields:  
+					Confidential — TalentYug Private Limited — Page 4 of 12  
+
+					Technical Assessment | Backend Developer  
+					TalentYug Private Limited  
+					Field Name  
+					Data Type  
+					Description  
+					_id / id  
+					ObjectId / UUID  
+					String (12 char)  
+					Primary key — auto-generated by the database  
+					uniqueCode  
+					The QUC — indexed, unique constraint enforced at DB  
+					level  
+					originalUrl  
+					trackingUrl  
+					label  
+					String  
+					String  
+					String  
+					The URL or text the user originally wanted to encode  
+					The full /verify/<QUC> URL embedded in the QR code  
+					Optional human-readable label, e.g. 'Office Door Sticker  
+					Jan 2025'  
+					dotShape  
+					String (enum)  
+					String (enum)  
+					String (enum)  
+					String (hex)  
+					String (hex)  
+					String (enum)  
+					String (enum)  
+					String / null  
+					Number  
+					The dot style chosen, e.g. 'dots', 'rounded', 'square'  
+					Outer corner eye shape  
+					eyeOuterShape  
+					eyeInnerShape  
+					fgColor  
+					Inner corner eye dot shape  
+					Foreground color stored as hex  
+					Background color stored as hex  
+					'square', 'circle', 'rounded-rectangle'  
+					'L', 'M', 'Q', 'H'  
+					bgColor  
+					overallShape  
+					errorCorrection  
+					logoUrl  
+					URL or file path of the embedded logo, null if none  
+					Output size in pixels (e.g. 512)  
+					sizePixels  
+					imageStoragePath  
+					String  
+					Where the generated PNG is stored (local path or cloud  
+					URL)  
+					scanCount  
+					scanLogs  
+					Number  
+					Total number of times this QR has been scanned —  
+					starts at 0  
+					Array of Objects  
+					Each object: { scannedAt: Date, ipAddress: String,  
+					userAgent: String }  
+					createdAt  
+					updatedAt  
+					createdBy  
+					isActive  
+					Date  
+					Timestamp of creation — set automatically  
+					Timestamp of last update — set automatically  
+					Optional: user ID or email of who generated it  
+					If false, scanning this QR returns a 'deactivated' page  
+					Date  
+					String / null  
+					Boolean  
+					3.2.3 Database Adapter Pattern (Bonus)  
+					For bonus marks, implement a database adapter interface so the system can switch between  
+					MongoDB and Supabase via a single environment variable (DB_PROVIDER=mongodb or  
+					DB_PROVIDER=supabase). Both adapters must implement the same set of methods: createQR,  
+					getQRByCode, incrementScan, listQRs, deactivateQR. This demonstrates strong architectural  
+					thinking.  
+					3.3 QR Code Verification System  
+					When a printed QR code is scanned by anyone using a phone camera or QR scanner app, they  
+					will be taken to the URL embedded in the code: https://<your-domain>/verify/<uniqueCode>. Your  
+					system must handle this route in a specific way:  
+					3.3.1 Verification Page / Endpoint Behavior  
+					Confidential — TalentYug Private Limited — Page 5 of 12  
+
+					Technical Assessment | Backend Developer  
+					TalentYug Private Limited  
+					1. The system looks up the uniqueCode in the database.  
+					2. If found and isActive is true:  
+					◦
+					◦
+					Increment the scanCount field by 1.  
+					Append a new entry to the scanLogs array: { scannedAt: <current timestamp>,  
+					ipAddress: <client IP>, userAgent: <client user agent> }  
+					◦
+					◦
+					Return a verification success response (JSON for API calls; a web page for browser  
+					visits).  
+					Optionally redirect to the originalUrl after a short delay (configurable).  
+					3. If found but isActive is false:  
+					◦
+					◦
+					Return a 'QR code has been deactivated' message. Do not increment scan count.  
+					Do not reveal the original URL.  
+					4. If not found:  
+					Return a 404 response with a clear message: 'This QR code was not generated by  
+					TalentYug systems or does not exist.'  
+					◦
+					5. The verification endpoint must work for both browser (returns an HTML page) and API  
+					clients (returns JSON if Accept: application/json header is present).  
+					3.3.2 Verification API Response (JSON)  
+					{
+					"status": "verified",  
+					"uniqueCode": "A3K9PL2WXZ01",  
+					"label": "Office Door Sticker",  
+					"originalUrl": "https://company.com/product",  
+					"createdAt": "2025-01-10T08:00:00.000Z",  
+					"scanCount": 14,  
+					"isActive": true  
+					}
+					Confidential — TalentYug Private Limited — Page 6 of 12  
+
+					Technical Assessment | Backend Developer  
+					TalentYug Private Limited  
+					3.4 Print Layout System  
+					One of the most practical and unique features of this system is the ability to arrange multiple QR  
+					codes onto a standard paper layout for printing on sticker sheets. Here is the complete  
+					specification:  
+					3.4.1 Layout Options  
+					The print layout endpoint accepts the following parameters:  
+					•
+					paperSize: 'A4', 'A5', 'Letter', or 'Custom'. Each has a predefined pixel dimension at 96 DPI  
+					(A4 = 794 x 1123px).  
+					•
+					•
+					•
+					columns: Number of QR code columns per row (e.g. 2, 3, 4).  
+					rows: Number of QR code rows per page (e.g. 3, 4, 5).  
+					qrCodes: An array of uniqueCodes to include in the layout. The system retrieves each QR  
+					image.  
+					•
+					•
+					showLabel: Boolean — if true, print the label text below each QR code.  
+					showUniqueCode: Boolean — if true, print the QUC in small text below each QR code  
+					(useful for manual verification).  
+					•
+					•
+					margin: Spacing in pixels between QR codes on the page.  
+					padding: Inner padding within each QR cell.  
+					3.4.2 Layout Generation Logic  
+					When the print layout is requested:  
+					6. Retrieve all requested QR code images by their uniqueCodes from storage.  
+					7. Calculate the cell size: (pageWidth - (columns + 1) * margin) / columns.  
+					8. Resize each QR image to fit within the calculated cell size, maintaining aspect ratio.  
+					9. Compose the full page image using sharp or canvas, placing QR codes in a grid, left to  
+					right, top to bottom.  
+					10. If showLabel or showUniqueCode is true, add text below each QR cell. Use a clear, sans-  
+					serif font.  
+					11. If there are more QR codes than can fit on one page, generate multiple pages and return  
+					them as separate image files, or combine them into a multi-page PDF.  
+					12. Return the output as a downloadable PNG or PDF file with appropriate Content-Disposition  
+					headers.  
+					3.4.3 Example: A4 Sheet with 3 Columns x 4 Rows  
+					An A4 sheet at 96 DPI is 794 x 1123 pixels. With 3 columns, 4 rows, and 20px margins: each QR  
+					cell would be approximately 238 x 238px. The system should fit 12 QR codes on this single page.  
+					If 15 codes are requested, page 2 contains the remaining 3 codes with empty cells left blank.  
+					3.5 REST API Specification  
+					Your system must expose the following API endpoints. All endpoints return JSON unless stated  
+					otherwise.  
+					Confidential — TalentYug Private Limited — Page 7 of 12  
+
+					Technical Assessment | Backend Developer  
+					TalentYug Private Limited  
+					Method  
+					Endpoint  
+					Purpose  
+					POST  
+					/api/qr/generate  
+					Generate a new QR code. Accepts all  
+					customization options in JSON body. Returns the  
+					QUC, tracking URL, and image URL.  
+					GET  
+					GET  
+					/api/qr/:uniqueCode  
+					/api/qr  
+					Retrieve full details and metadata of a single QR  
+					code record.  
+					List all QR codes. Support pagination (page,  
+					limit) and filtering (label, isActive, dateFrom,  
+					dateTo).  
+					DELETE  
+					GET  
+					/api/qr/:uniqueCode  
+					/verify/:uniqueCode  
+					Deactivate (soft delete) a QR code — sets  
+					isActive to false.  
+					Public verification endpoint. Increments scan  
+					count, logs the scan, returns verification details or  
+					redirects.  
+					POST  
+					POST  
+					/api/qr/upload-logo  
+					/api/qr/print-layout  
+					Upload a logo image (multipart/form-data).  
+					Returns a stored URL to use in QR generation.  
+					Generate a print-ready page layout. Accepts  
+					array of uniqueCodes and layout config. Returns  
+					image or PDF.  
+					GET  
+					/api/qr/:uniqueCode/scan-  
+					logs  
+					Retrieve scan history for a specific QR code with  
+					pagination.  
+					PATCH  
+					/api/qr/:uniqueCode/activate  
+					Re-activate a previously deactivated QR code.  
+					Confidential — TalentYug Private Limited — Page 8 of 12  
+
+					Technical Assessment | Backend Developer  
+					TalentYug Private Limited  
+					4. Non-Functional Requirements  
+					4.1 Error Handling  
+					All API endpoints must return structured, consistent error responses. Never return raw stack  
+					traces. Use the following format:  
+					{ "error": true, "code": "QR_NOT_FOUND", "message": "No QR code found for  
+					the given unique code.",  
+					"statusCode": 404 }  
+					4.2 Input Validation  
+					•
+					Validate all API inputs on the server side. Return 400 Bad Request with specific field-level  
+					errors if validation fails.  
+					•
+					URL format validation: ensure originalUrl is a valid URL using a library like zod or the URL  
+					class.  
+					•
+					•
+					Hex color validation: ensure colors match the pattern #[0-9A-Fa-f]{6}.  
+					Enum validation: dot shapes, eye shapes, etc. must be one of the accepted values.  
+					4.3 Environment Configuration  
+					All sensitive configuration must be stored in environment variables, never hardcoded. Provide a  
+					.env.example file with all required keys and descriptions. Required variables must include at  
+					minimum:  
+					•
+					•
+					•
+					•
+					MONGODB_URI, SUPABASE_URL, SUPABASE_ANON_KEY  
+					DB_PROVIDER (mongodb or supabase)  
+					NEXT_PUBLIC_BASE_URL (used to construct tracking URLs)  
+					QR_IMAGE_STORAGE_PATH (local path or cloud bucket name)  
+					4.4 Code Quality  
+					•
+					TypeScript strict mode — no use of any type unless absolutely unavoidable, and it must be  
+					commented explaining why.  
+					•
+					Folder structure must be logical and consistent. Suggested: /src/app (Next.js routes),  
+					/src/lib (utilities), /src/db (database models and adapters), /src/services (business logic),  
+					/src/types (TypeScript interfaces).  
+					•
+					•
+					No duplicate logic — if you find yourself writing the same code twice, extract it to a shared  
+					utility.  
+					Comments must explain WHY, not WHAT. Don't comment obvious code; comment  
+					complex decisions.  
+					5. Deliverables & Submission Instructions  
+					5.1 What to Submit  
+					13. GitHub Repository: A public GitHub repository containing all source code. The repository  
+					must include a clear README.md (see Section 5.2).  
+					14. Working Demo: Either a deployed URL (Vercel, Railway, Render, or any public host) OR a  
+					short screen-recorded video (max 5 minutes) demonstrating all features. Both is ideal.  
+					Confidential — TalentYug Private Limited — Page 9 of 12  
+
+					Technical Assessment | Backend Developer  
+					TalentYug Private Limited  
+					15. Postman Collection or API Docs: Export your Postman collection as a .json file OR provide  
+					a link to auto-generated docs (Swagger/OpenAPI is a bonus). Every endpoint must be  
+					documented with example request bodies and responses.  
+					16. Environment Setup File: .env.example with all variables described.  
+					5.2 README.md Requirements  
+					Your README.md must contain all of the following sections. A README that is missing sections  
+					will be penalized during evaluation:  
+					•
+					•
+					•
+					Project Title & One-Line Description  
+					Tech Stack — list every library used and a one-line reason for choosing it  
+					Architecture Overview — a brief explanation of how the system is structured (folder layout,  
+					data flow)  
+					•
+					•
+					Database Schema — the full QR record structure as a code block  
+					Setup & Installation — step-by-step instructions from git clone to a running local server.  
+					Assume the reviewer has Node.js 20 and Docker installed but nothing else.  
+					•
+					•
+					Environment Variables — table of all .env keys, whether required or optional, and what  
+					each one does  
+					API Reference — a table of all endpoints with method, path, request body schema, and  
+					response schema  
+					•
+					•
+					•
+					QR Customization Options — a table listing all supported values for each visual parameter  
+					Print Layout Logic — a brief explanation of how the print layout is calculated and generated  
+					Unique Code & Tracking — explanation of how QUCs are generated, stored, and how the  
+					verification flow works  
+					•
+					•
+					Known Limitations & Future Improvements — be honest about what is incomplete or could  
+					be improved  
+					Time Taken — approximately how many hours you spent on this project  
+					5.3 Submission Process  
+					Send your submission to the hiring team at the email address from which you received this  
+					document. The email subject must follow this format exactly:  
+					TalentYug Assessment | Backend Developer | [Your Full Name] | [QUC of  
+					your test QR]  
+					In the email body, include your GitHub repository link, your demo URL or video link, and a brief  
+					note (3-5 sentences) on the single most challenging part of the assessment and how you solved it.  
+					Confidential — TalentYug Private Limited — Page 10 of 12  
+
+					Technical Assessment | Backend Developer  
+					TalentYug Private Limited  
+					6. Evaluation Criteria & Scoring  
+					Your submission will be scored out of 100 marks across the following categories:  
+					Evaluation Area  
+					Marks  
+					25  
+					What We Look For  
+					All dot/eye/shape options work correctly; logo  
+					embedding is clean and scannable; colors and sizes  
+					are configurable  
+					QR Code Generation &  
+					Customization  
+					QUC generation is correct; unique constraint enforced;  
+					all schema fields present; proper indexing  
+					Unique Code & Database  
+					Record System  
+					25  
+					20  
+					Verify endpoint works for browser and API; scan count  
+					increments correctly; scan logs are accurate;  
+					deactivation works  
+					Verification & Scan Tracking  
+					System  
+					QR codes arranged correctly in grid; A4/Letter sizing  
+					accurate; labels display; multi-page output handled  
+					Print Layout Generation  
+					15  
+					10  
+					TypeScript strictness; folder structure; no code  
+					duplication; meaningful comments; clean API design  
+					Code Quality & Architecture  
+					README & Documentation  
+					All required sections present; setup works from  
+					scratch; API docs are accurate and complete  
+					5
+					Bonus: DB Adapter + Unit Tests +  
+					SVG Export  
+					+10  
+					Pluggable DB adapter (MongoDB + Supabase),  
+					passing Jest/Vitest tests, SVG export option  
+					Minimum qualifying score: 65 / 100  
+					TOTAL  
+					100+  
+					7. Frequently Asked Questions  
+					Q1. Can I use a UI component library?  
+					Yes. Tailwind CSS, shadcn/ui, MUI, or any other library is allowed for the frontend UI. The focus of  
+					this assessment is backend logic — the UI is secondary and will not be scored heavily on  
+					aesthetics.  
+					Q2. Do I need to deploy the project?  
+					Deploying is strongly preferred because it shows production readiness. However, if you cannot  
+					deploy within the 3-day window, a screen-recorded video demonstrating all features locally is  
+					acceptable. The video must clearly show API calls with request/response bodies (e.g., using  
+					Postman or Insomnia in the recording).  
+					Q3. What if I cannot complete all features?  
+					Partial submissions are accepted. A clean, well-documented system that implements 70% of  
+					features correctly is far preferable to a complete but buggy and undocumented one. Prioritize: QR  
+					generation with customization, unique code tracking, and verification. Print layout is the feature to  
+					implement last if you run short on time.  
+					Confidential — TalentYug Private Limited — Page 11 of 12  
+
+					Technical Assessment | Backend Developer  
+					TalentYug Private Limited  
+					Q4. Can I store QR images in the filesystem?  
+					For the assessment, yes — storing generated PNG files in a /public/qr-images/ directory or similar  
+					is acceptable. In production, a cloud bucket (S3, Cloudinary, Supabase Storage) would be  
+					expected. If you implement cloud storage, it earns bonus marks. Document your choice clearly.  
+					Q5. What MongoDB version or Supabase plan should I use?  
+					Any version of MongoDB 5.0+ is acceptable. Use MongoDB Atlas free tier. For Supabase, the free  
+					tier is sufficient. Do not use paid features or assume the reviewer has access to paid plans.  
+					Q6. Do I need authentication / login system?  
+					No. Authentication is explicitly out of scope for this assessment. The API can be fully public. The  
+					createdBy field in the schema can be hardcoded to a test user ID or left as null.  
+					Q7. Can I ask questions about requirements?  
+					Yes — send questions to the email from which you received this document with the subject line:  
+					'Assessment Clarification | [Your Name]'. We will respond within 12 hours during business hours.  
+					Questions asked within 24 hours of the deadline may not receive a timely response.  
+					8. Disqualification Conditions  
+					The following will result in immediate disqualification regardless of submission quality:  
+					•
+					•
+					•
+					•
+					•
+					Submitting code that is a direct fork or copy of a public repository or tutorial project.  
+					Evidence of collaboration or code sharing with other candidates.  
+					Submitting past the 3-day deadline without a prior written extension.  
+					Inability to explain the submitted code during a follow-up technical review call.  
+					Using the QR code system to generate or embed any harmful, offensive, or illegal content  
+					in test data.  
+					Best of Luck!  
+					We look forward to seeing your approach. There is rarely a single 'correct' solution —  
+					we are as interested in how you think and document as we are in what you build.  
+					TalentYug Private Limited — Hiring Team  
+					Confidential — TalentYug Private Limited — Page 12 of 12  
+
