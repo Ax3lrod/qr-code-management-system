@@ -1,0 +1,265 @@
+{
+	"info": {
+		"_postman_id": "b3e0c4a4-5c91-4d7a-8b8a-9f4a2b1c3d4e",
+		"name": "TalentYug QR Code Management API",
+		"description": "API collection for the QR Code Generator and Management System.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "QR Generator & Management",
+			"item": [
+				{
+					"name": "Generate QR Code",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"originalUrl\": \"https://example.com/promo\",\n    \"label\": \"Summer Campaign 2026\",\n    \"dotShape\": \"classy\",\n    \"eyeOuterShape\": \"rounded\",\n    \"eyeInnerShape\": \"dot\",\n    \"fgColor\": \"#000000\",\n    \"bgColor\": \"#ffffff\",\n    \"overallShape\": \"rounded-rectangle\",\n    \"errorCorrection\": \"H\",\n    \"sizePixels\": 512\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/qr/generate",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"qr",
+								"generate"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get All QR Codes",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/qr?page=1&limit=10",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"qr"
+							],
+							"query": [
+								{
+									"key": "page",
+									"value": "1"
+								},
+								{
+									"key": "limit",
+									"value": "10"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Get Single QR Code",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/qr/:uniqueCode",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"qr",
+								":uniqueCode"
+							],
+							"variable": [
+								{
+									"key": "uniqueCode",
+									"value": "YOUR_QUC_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Update QR Code",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"label\": \"Updated Campaign Name\",\n    \"originalUrl\": \"https://example.com/new-promo\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/qr/:uniqueCode",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"qr",
+								":uniqueCode"
+							],
+							"variable": [
+								{
+									"key": "uniqueCode",
+									"value": "YOUR_QUC_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Delete QR Code",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/qr/:uniqueCode",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"qr",
+								":uniqueCode"
+							],
+							"variable": [
+								{
+									"key": "uniqueCode",
+									"value": "YOUR_QUC_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Toggle QR Code Active Status",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/qr/:uniqueCode/activate",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"qr",
+								":uniqueCode",
+								"activate"
+							],
+							"variable": [
+								{
+									"key": "uniqueCode",
+									"value": "YOUR_QUC_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Generate Print Layout",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"paperSize\": \"A4\",\n    \"columns\": 3,\n    \"rows\": 4,\n    \"qrCodes\": [\"YOUR_QUC_HERE\", \"ANOTHER_QUC_HERE\"],\n    \"margin\": 20,\n    \"padding\": 10,\n    \"showLabel\": true,\n    \"showUniqueCode\": true\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/qr/print-layout",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"api",
+								"qr",
+								"print-layout"
+							]
+						}
+					},
+					"response": []
+				},
+				{
+					"name": "Verify / Scan Endpoint (API Client)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{baseUrl}}/verify/:uniqueCode",
+							"host": [
+								"{{baseUrl}}"
+							],
+							"path": [
+								"verify",
+								":uniqueCode"
+							],
+							"variable": [
+								{
+									"key": "uniqueCode",
+									"value": "YOUR_QUC_HERE"
+								}
+							]
+						}
+					},
+					"response": []
+				}
+			]
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					""
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:3000",
+			"type": "string"
+		}
+	]
+}
