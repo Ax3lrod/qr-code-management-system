@@ -1,6 +1,6 @@
 import { customAlphabet } from "nanoid";
 import QRCode from "qrcode";
-import sharp from "sharp";
+import sharp, { OverlayOptions } from "sharp";
 import { QRRecord } from "../types";
 import { db } from "../db";
 import fs from "fs";
@@ -168,7 +168,7 @@ export async function generateQRImageBuffer(record: QRRecord): Promise<Buffer> {
 
   let image = sharp(Buffer.from(svg));
 
-  const composites: sharp.OverlayOptions[] = [];
+  const composites: OverlayOptions[] = [];
 
   // Apply shape mask — this clips the already-padded image so no QR data is lost
   if (record.overallShape === "circle") {
