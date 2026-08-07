@@ -1,0 +1,223 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "TalentYug QR Code Management API",
+    "version": "1.0.0",
+    "description": "Comprehensive API documentation for the QR Code Generator and Management System."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000",
+      "description": "Local Development Server"
+    }
+  ],
+  "paths": {
+    "/api/qr/generate": {
+      "post": {
+        "summary": "Generate a new QR Code",
+        "description": "Generates a unique QR code with custom visual properties.",
+        "tags": ["QR Management"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["originalUrl"],
+                "properties": {
+                  "originalUrl": { "type": "string", "format": "uri" },
+                  "label": { "type": "string" },
+                  "dotShape": { "type": "string", "enum": ["square", "dots", "rounded", "classy", "classy-rounded", "extra-rounded"], "default": "square" },
+                  "eyeOuterShape": { "type": "string", "enum": ["square", "rounded"], "default": "square" },
+                  "eyeInnerShape": { "type": "string", "enum": ["square", "dot", "rounded"], "default": "square" },
+                  "fgColor": { "type": "string", "default": "#000000" },
+                  "bgColor": { "type": "string", "default": "#ffffff" },
+                  "overallShape": { "type": "string", "enum": ["square", "circle", "rounded-rectangle"], "default": "square" },
+                  "errorCorrection": { "type": "string", "enum": ["L", "M", "Q", "H"], "default": "H" },
+                  "logoUrl": { "type": "string", "nullable": true },
+                  "sizePixels": { "type": "number", "default": 512 }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "QR Code successfully generated." },
+          "400": { "description": "Validation Error" }
+        }
+      }
+    },
+    "/api/qr": {
+      "get": {
+        "summary": "List QR Codes",
+        "description": "Retrieves a paginated list of QR codes.",
+        "tags": ["QR Management"],
+        "parameters": [
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10 } },
+          { "name": "label", "in": "query", "schema": { "type": "string" } },
+          { "name": "isActive", "in": "query", "schema": { "type": "boolean" } }
+        ],
+        "responses": {
+          "200": { "description": "Paginated list of QR records." }
+        }
+      }
+    },
+    "/api/qr/{uniqueCode}": {
+      "get": {
+        "summary": "Get QR Code Details",
+        "tags": ["QR Management"],
+        "parameters": [
+          { "name": "uniqueCode", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Details of the QR code." },
+          "404": { "description": "Not Found" }
+        }
+      },
+      "patch": {
+        "summary": "Update QR Code",
+        "tags": ["QR Management"],
+        "parameters": [
+          { "name": "uniqueCode", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "label": { "type": "string" },
+                  "originalUrl": { "type": "string", "format": "uri" }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Successfully updated." }
+        }
+      },
+      "delete": {
+        "summary": "Hard Delete QR Code",
+        "tags": ["QR Management"],
+        "parameters": [
+          { "name": "uniqueCode", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Successfully deleted." }
+        }
+      }
+    },
+    "/api/qr/{uniqueCode}/activate": {
+      "post": {
+        "summary": "Toggle Active Status",
+        "tags": ["QR Management"],
+        "parameters": [
+          { "name": "uniqueCode", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "200": { "description": "Status toggled successfully." }
+        }
+      }
+    },
+    "/api/qr/{uniqueCode}/image": {
+      "get": {
+        "summary": "Download / View QR Image",
+        "tags": ["QR Management"],
+        "parameters": [
+          { "name": "uniqueCode", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "format", "in": "query", "schema": { "type": "string", "enum": ["png", "svg"], "default": "png" } }
+        ],
+        "responses": {
+          "200": {
+            "description": "Returns the PNG or SVG file."
+          }
+        }
+      }
+    },
+    "/api/qr/{uniqueCode}/scan-logs": {
+      "get": {
+        "summary": "Get Scan History",
+        "tags": ["Analytics"],
+        "parameters": [
+          { "name": "uniqueCode", "in": "path", "required": true, "schema": { "type": "string" } },
+          { "name": "page", "in": "query", "schema": { "type": "integer", "default": 1 } },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10 } }
+        ],
+        "responses": {
+          "200": { "description": "Paginated scan logs." }
+        }
+      }
+    },
+    "/api/qr/upload-logo": {
+      "post": {
+        "summary": "Upload Logo",
+        "tags": ["QR Management"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "logo": {
+                    "type": "string",
+                    "format": "binary"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Logo uploaded to Cloudinary." }
+        }
+      }
+    },
+    "/api/qr/print-layout": {
+      "post": {
+        "summary": "Generate Print Layout",
+        "tags": ["Print & Export"],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["paperSize", "columns", "rows", "qrCodes"],
+                "properties": {
+                  "paperSize": { "type": "string", "enum": ["A4", "A5", "Letter"] },
+                  "columns": { "type": "integer" },
+                  "rows": { "type": "integer" },
+                  "margin": { "type": "integer", "default": 20 },
+                  "padding": { "type": "integer", "default": 10 },
+                  "showLabel": { "type": "boolean", "default": true },
+                  "showUniqueCode": { "type": "boolean", "default": true },
+                  "qrCodes": { "type": "array", "items": { "type": "string" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": { "description": "Returns PNG image of the layout or JSON with base64 images." }
+        }
+      }
+    },
+    "/verify/{uniqueCode}": {
+      "get": {
+        "summary": "Scan & Verify Endpoint",
+        "description": "Scans the QR code, increments the scan counter, logs analytics, and redirects to the original URL.",
+        "tags": ["Core Operations"],
+        "parameters": [
+          { "name": "uniqueCode", "in": "path", "required": true, "schema": { "type": "string" } }
+        ],
+        "responses": {
+          "302": { "description": "Redirects to the original URL." },
+          "200": { "description": "If requested with Accept: application/json, returns scan JSON details." }
+        }
+      }
+    }
+  }
+}

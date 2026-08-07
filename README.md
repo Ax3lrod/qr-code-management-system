@@ -107,6 +107,11 @@ export interface QRRecord {
 
 ## API Reference
 
+Comprehensive OpenAPI documentation is available via the Scalar UI. Run the application and visit:
+**`http://localhost:3000/docs`**
+
+You can also import the `TalentYug_QR_API.postman_collection.json` file at the root of the project into Postman.
+
 All successful responses follow: `{ "success": true, "data": ... }`.
 All error responses follow: `{ "error": true, "code": "...", "message": "...", "statusCode": ... }`.
 

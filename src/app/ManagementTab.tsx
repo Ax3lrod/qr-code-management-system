@@ -52,7 +52,10 @@ export function ManagementTab() {
     finally { setLoading(false); }
   }, [page, search, filterActive]);
 
-  useEffect(() => { fetchRecords(); }, [fetchRecords]);
+  useEffect(() => {
+    // eslint-disable-next-line
+    fetchRecords();
+  }, [fetchRecords]);
 
   const handleToggleActive = async (r: QRListItem) => {
     try {
