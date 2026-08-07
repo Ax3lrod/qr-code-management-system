@@ -303,7 +303,7 @@ export function GeneratorTab() {
             {previewSrc ? (
               <img src={previewSrc} alt="QR Preview"
                 className={`rounded-xl transition-opacity duration-300 max-w-full ${previewLoading ? "opacity-50" : "opacity-100"}`}
-                style={{ width: 260, height: 260, objectFit: "contain", background: config.bgColor.length <= 7 ? config.bgColor : "transparent", boxShadow: "0 0 40px rgba(139,92,246,0.12)" }}
+                style={{ width: 260, height: 260, objectFit: "contain", background: "transparent", boxShadow: "0 0 40px rgba(139,92,246,0.12)" }}
               />
             ) : (
               <div className="w-[260px] h-[260px] rounded-xl border-2 border-dashed border-white/10 flex items-center justify-center">

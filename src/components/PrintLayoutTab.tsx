@@ -102,7 +102,7 @@ export function PrintLayoutTab() {
                         {selected && <CheckCircle2 size={12} className="text-violet-400 shrink-0" />}
                       </div>
                       {qr.imageStoragePath && (
-                        <img src={qr.imageStoragePath} alt={qr.uniqueCode} className="w-12 h-12 rounded object-contain bg-white mb-2" />
+                        <img src={qr.imageStoragePath} alt={qr.uniqueCode} className="w-12 h-12 rounded object-contain mb-2" />
                       )}
                       <p className="text-[10px] text-white/50 truncate">{qr.label || qr.originalUrl}</p>
                       <div className="flex items-center gap-1 mt-1">

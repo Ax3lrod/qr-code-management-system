@@ -151,7 +151,7 @@ export function ManagementTab() {
           {records.map((r) => (
             <div key={r.uniqueCode} className="rounded-xl border border-white/8 bg-white/[0.02] p-4 flex items-center gap-4 hover:border-white/15 transition-all">
               {r.imageStoragePath
-                ? <img src={r.imageStoragePath} alt={r.uniqueCode} className="w-14 h-14 rounded-lg object-contain bg-white shrink-0" />
+                ? <img src={r.imageStoragePath} alt={r.uniqueCode} className="w-14 h-14 rounded-lg object-contain shrink-0" />
                 : <div className="w-14 h-14 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center shrink-0"><ScanLine size={20} className="text-white/20" /></div>
               }
               <div className="flex-1 min-w-0">
