@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import { Link2, Layers, Square, Circle, RectangleHorizontal, Palette, Shield, Ruler, Image as ImageIcon, Download, ExternalLink, CheckCircle2, AlertTriangle, Wand2, RotateCcw, Eye, RefreshCw, Loader2, ScanLine, FileJson, X, ChevronRight, Settings2 } from "lucide-react";
-import { QRConfig, GeneratedQR, DotShape, EyeOuter, EyeInner, OverallShape, ErrorCorrection } from "./types";
+import { QRConfig, GeneratedQR, DotShape, EyeOuter, EyeInner, OverallShape, ErrorCorrection } from "../types/frontend";
 import { Section, Field, OptionBtn, DotPreview } from "./ui-components";
 
 // ─── Defaults ────────────────────────────────────────────────────────────────

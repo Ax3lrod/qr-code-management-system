@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { Printer, Grid2X2, ScanLine, CheckCircle2, AlertTriangle, Layout, Plus, Minus, Download, Loader2 } from "lucide-react";
-import { QRRecord } from "./types";
+import { QRRecord } from "../types/frontend";
 import { Field } from "./ui-components";
 
 export function PrintLayoutTab() {

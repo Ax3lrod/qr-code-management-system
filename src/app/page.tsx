@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 import { Wand2, Printer, Database, ScanLine, TriangleAlert } from "lucide-react";
-import { ManagementTab } from "./ManagementTab";
-import { GeneratorTab } from "./GeneratorTab";
-import { PrintLayoutTab } from "./PrintLayoutTab";
-import { Tab } from "./types";
+import { ManagementTab } from "../components/ManagementTab";
+import { GeneratorTab } from "../components/GeneratorTab";
+import { PrintLayoutTab } from "../components/PrintLayoutTab";
+import { Tab } from "../types/frontend";
 
 export default function Home() {
   const [tab, setTab] = useState<Tab>("generator");
