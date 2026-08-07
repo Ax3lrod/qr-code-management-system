@@ -46,7 +46,7 @@ function finderOrigin(
  * as an SVG shape, applying the user's chosen dot/eye shapes and colors.
  * The viewBox has extra padding to ensure the chosen overall shape mask never clips data modules.
  */
-export function generateQRSVG(record: QRRecord): string {
+export function generateQRSVG(record: QRRecord, logoBase64?: string): string {
   const sizePixels = record.sizePixels || 512;
 
   const qr = QRCode.create(record.trackingUrl, {
@@ -73,6 +73,21 @@ export function generateQRSVG(record: QRRecord): string {
   const offset = -pad;
 
   let svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${offset} ${offset} ${viewBoxSize} ${viewBoxSize}" width="${sizePixels}" height="${sizePixels}">`;
+
+  let clipId = "";
+  if (record.overallShape === "circle") {
+    clipId = "shape-clip";
+    const cx = viewBoxSize / 2 + offset;
+    const cy = viewBoxSize / 2 + offset;
+    const r = viewBoxSize / 2;
+    svg += `<defs><clipPath id="${clipId}"><circle cx="${cx}" cy="${cy}" r="${r}" /></clipPath></defs>`;
+  } else if (record.overallShape === "rounded-rectangle") {
+    clipId = "shape-clip";
+    const r = viewBoxSize * 0.1;
+    svg += `<defs><clipPath id="${clipId}"><rect x="${offset}" y="${offset}" width="${viewBoxSize}" height="${viewBoxSize}" rx="${r}" ry="${r}" /></clipPath></defs>`;
+  }
+
+  svg += `<g${clipId ? ` clip-path="url(#${clipId})"` : ""}>`;
 
   // Background fill (skip if transparent — 8-char hex with alpha 00)
   const isTransparent =
@@ -128,6 +143,17 @@ export function generateQRSVG(record: QRRecord): string {
     }
   }
 
+  svg += `</g>`;
+
+  if (logoBase64) {
+    const logoW = viewBoxSize * 0.25;
+    const center = viewBoxSize / 2 + offset;
+    const lx = center - logoW / 2;
+    const ly = center - logoW / 2;
+    // Embed as PNG assuming base64 is generated from PNG (we will fetch/sharp it as PNG)
+    svg += `<image x="${lx}" y="${ly}" width="${logoW}" height="${logoW}" href="data:image/png;base64,${logoBase64}" />`;
+  }
+
   svg += `</g></svg>`;
   return svg;
 }
@@ -142,18 +168,20 @@ export async function generateQRImageBuffer(record: QRRecord): Promise<Buffer> {
 
   let image = sharp(Buffer.from(svg));
 
+  const composites: sharp.OverlayOptions[] = [];
+
   // Apply shape mask — this clips the already-padded image so no QR data is lost
   if (record.overallShape === "circle") {
     const circleSvg = Buffer.from(
       `<svg width="${sizePixels}" height="${sizePixels}" viewBox="0 0 ${sizePixels} ${sizePixels}"><circle cx="${sizePixels / 2}" cy="${sizePixels / 2}" r="${sizePixels / 2}" /></svg>`,
     );
-    image = image.composite([{ input: circleSvg, blend: "dest-in" }]);
+    composites.push({ input: circleSvg, blend: "dest-in" });
   } else if (record.overallShape === "rounded-rectangle") {
     const r = Math.floor(sizePixels * 0.1);
     const rectSvg = Buffer.from(
       `<svg width="${sizePixels}" height="${sizePixels}" viewBox="0 0 ${sizePixels} ${sizePixels}"><rect x="0" y="0" width="${sizePixels}" height="${sizePixels}" rx="${r}" ry="${r}" /></svg>`,
     );
-    image = image.composite([{ input: rectSvg, blend: "dest-in" }]);
+    composites.push({ input: rectSvg, blend: "dest-in" });
   }
 
   // Optional logo embedding (spec Section 3.1.6)
@@ -170,30 +198,21 @@ export async function generateQRImageBuffer(record: QRRecord): Promise<Buffer> {
         logoBuffer = fs.readFileSync(logoPath);
       }
 
-      // Max logo width = ~40% of output size → area ≈ 16% < 25% limit (spec Section 3.1.6)
-      const safeLogoWidth = Math.floor(sizePixels * 0.4);
+      // Max logo width = 25% of output size
+      const safeLogoWidth = Math.floor(sizePixels * 0.25);
       const logoResized = await sharp(logoBuffer)
         .resize(safeLogoWidth, safeLogoWidth, { fit: "inside" })
         .toBuffer();
 
-      // White background padding so logo doesn't touch QR dots
-      const padded = await sharp({
-        create: {
-          width: safeLogoWidth + 20,
-          height: safeLogoWidth + 20,
-          channels: 4,
-          background: { r: 255, g: 255, b: 255, alpha: 1 },
-        },
-      })
-        .composite([{ input: logoResized, gravity: "center" }])
-        .png()
-        .toBuffer();
-
-      image = image.composite([{ input: padded, gravity: "center" }]);
+      composites.push({ input: logoResized, gravity: "center" });
     } catch (err) {
       // Graceful fallback: generate QR without logo rather than failing the request
       console.error("Logo embedding failed, generating without logo:", err);
     }
+  }
+
+  if (composites.length > 0) {
+    image = image.composite(composites);
   }
 
   return image.png().toBuffer();

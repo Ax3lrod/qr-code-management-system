@@ -27,7 +27,26 @@ export async function GET(
 
     // SVG export: always generate fresh (SVG is tiny; no benefit in CDN storing it)
     if (format === 'svg') {
-      const svg = generateQRSVG(record);
+      let logoBase64: string | undefined = undefined;
+      if (record.logoUrl) {
+        try {
+          let logoBuffer: Buffer;
+          if (record.logoUrl.startsWith("http")) {
+            const resp = await fetch(record.logoUrl);
+            if (!resp.ok) throw new Error("Logo fetch failed");
+            logoBuffer = Buffer.from(await resp.arrayBuffer());
+          } else {
+            const path = require("path");
+            const fs = require("fs");
+            const logoPath = path.join(process.cwd(), "public", record.logoUrl);
+            logoBuffer = fs.readFileSync(logoPath);
+          }
+          logoBase64 = logoBuffer.toString('base64');
+        } catch (e) {
+          console.error("Failed to load logo for SVG:", e);
+        }
+      }
+      const svg = generateQRSVG(record, logoBase64);
       return new NextResponse(svg, {
         status: 200,
         headers: {
