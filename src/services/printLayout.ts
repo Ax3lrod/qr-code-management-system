@@ -82,24 +82,30 @@ export async function generatePrintLayout(config: PrintLayoutConfig): Promise<Bu
           const displayText = [labelText, codeText].filter(Boolean).join(' · ');
 
           if (displayText) {
-            const textSvg = Buffer.from(
-              `<svg xmlns="http://www.w3.org/2000/svg" width="${cellWidth}" height="30">
-                <text x="50%" y="18"
-                  font-family="sans-serif"
-                  font-size="11"
-                  fill="#333333"
-                  text-anchor="middle">
-                  ${displayText.replace(/[<>&"]/g, (c) =>
-                    ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', '"': '&quot;' }[c] ?? c)
-                  )}
-                </text>
-              </svg>`
-            );
-            composites.push({
-              input: textSvg,
-              top: y + qrSize + 4,
-              left: margin + col * (cellWidth + margin),
-            });
+            try {
+              const TextToSVG = require('text-to-svg');
+              const path = require('path');
+              
+              // Load the downloaded font
+              const fontPath = path.join(process.cwd(), 'public', 'fonts', 'Roboto-Regular.ttf');
+              const textToSVG = TextToSVG.loadSync(fontPath);
+              
+              const options = { x: 0, y: 0, fontSize: 11, anchor: 'top', attributes: { fill: '#333333' } };
+              const metrics = textToSVG.getMetrics(displayText, options);
+              const svgPath = textToSVG.getSVG(displayText, options);
+              
+              // To center the text, calculate the X offset
+              const textWidth = metrics.width;
+              const textX = margin + col * (cellWidth + margin) + (cellWidth - textWidth) / 2;
+              
+              composites.push({
+                input: Buffer.from(svgPath),
+                top: y + qrSize + 4,
+                left: Math.max(margin + col * (cellWidth + margin), textX),
+              });
+            } catch (err) {
+              console.error("Failed to render text to SVG:", err);
+            }
           }
         }
 

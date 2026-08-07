@@ -59,7 +59,11 @@ export function ManagementTab() {
 
   const handleToggleActive = async (r: QRListItem) => {
     try {
-      await fetch(`/api/qr/${r.uniqueCode}/activate`, { method: "POST" });
+      await fetch(`/api/qr/${r.uniqueCode}/activate`, { 
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: !r.isActive })
+      });
       showToast(`QR ${r.isActive ? "deactivated" : "activated"}`);
       fetchRecords();
     } catch { showToast("Failed to toggle", "err"); }
