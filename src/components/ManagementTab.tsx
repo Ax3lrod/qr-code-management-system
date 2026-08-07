@@ -47,8 +47,11 @@ export function ManagementTab() {
       if (filterActive) params.set("isActive", filterActive);
       const res = await fetch(`/api/qr?${params}`);
       const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Failed to load records");
       if (data.data) { setRecords(data.data); setTotal(data.meta?.total ?? 0); }
-    } catch { showToast("Failed to load records", "err"); }
+    } catch (err) { 
+      showToast(err instanceof Error ? err.message : "Failed to load records", "err"); 
+    }
     finally { setLoading(false); }
   }, [page, search, filterActive]);
 
@@ -59,14 +62,18 @@ export function ManagementTab() {
 
   const handleToggleActive = async (r: QRListItem) => {
     try {
-      await fetch(`/api/qr/${r.uniqueCode}/activate`, { 
+      const res = await fetch(`/api/qr/${r.uniqueCode}/activate`, { 
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ isActive: !r.isActive })
       });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.message || "Failed to toggle");
       showToast(`QR ${r.isActive ? "deactivated" : "activated"}`);
       fetchRecords();
-    } catch { showToast("Failed to toggle", "err"); }
+    } catch (err) { 
+      showToast(err instanceof Error ? err.message : "Failed to toggle", "err"); 
+    }
   };
 
   const openEdit = (r: QRListItem) => {
@@ -83,9 +90,11 @@ export function ManagementTab() {
         body: JSON.stringify({ label: editLabel, originalUrl: editUrl }),
       });
       const data = await res.json();
-      if (data.success) { showToast("Updated"); setEditTarget(null); fetchRecords(); }
-      else showToast(data.message ?? "Update failed", "err");
-    } catch { showToast("Update failed", "err"); }
+      if (!res.ok || !data.success) throw new Error(data.message || "Update failed");
+      showToast("Updated"); setEditTarget(null); fetchRecords();
+    } catch (err) { 
+      showToast(err instanceof Error ? err.message : "Update failed", "err"); 
+    }
     finally { setEditLoading(false); }
   };
 
@@ -95,9 +104,11 @@ export function ManagementTab() {
     try {
       const res = await fetch(`/api/qr/${deleteTarget.uniqueCode}`, { method: "DELETE" });
       const data = await res.json();
-      if (data.success) { showToast("Deleted"); setDeleteTarget(null); fetchRecords(); }
-      else showToast(data.message ?? "Delete failed", "err");
-    } catch { showToast("Delete failed", "err"); }
+      if (!res.ok || !data.success) throw new Error(data.message || "Delete failed");
+      showToast("Deleted"); setDeleteTarget(null); fetchRecords();
+    } catch (err) { 
+      showToast(err instanceof Error ? err.message : "Delete failed", "err"); 
+    }
     finally { setDeleteLoading(false); }
   };
 

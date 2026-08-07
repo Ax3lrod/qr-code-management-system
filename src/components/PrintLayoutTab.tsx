@@ -46,13 +46,15 @@ export function PrintLayoutTab() {
       } else {
         // Multi-page — JSON with base64 pages
         const data = await res.json();
-        if (data.error) { setError(data.message); return; }
+        if (!res.ok || data.error) throw new Error(data.message || "Failed to generate print layout");
         const pages = (data.pages as { data: string }[]).map(
           (p) => `data:image/png;base64,${p.data}`
         );
         setResultPages(pages);
       }
-    } catch (err) { setError(err instanceof Error ? err.message : "Failed"); }
+    } catch (err) { 
+      setError(err instanceof Error ? err.message : "Failed to generate print layout"); 
+    }
     finally { setGenerating(false); }
   };
 

@@ -89,9 +89,12 @@ export function GeneratorTab() {
       fd.append("logo", file);
       const res = await fetch("/api/qr/upload-logo", { method: "POST", body: fd });
       const data = await res.json();
+      if (!res.ok) throw new Error(data.message || "Logo upload failed");
       if (data.data?.logoUrl) update("logoUrl", data.data.logoUrl);
-      else setError(data.message ?? "Logo upload failed");
-    } catch { setError("Logo upload failed"); }
+      else throw new Error(data.message ?? "Logo upload failed");
+    } catch (err) { 
+      setError(err instanceof Error ? err.message : "Logo upload failed"); 
+    }
     finally { setUploadingLogo(false); }
   };
 
@@ -105,8 +108,8 @@ export function GeneratorTab() {
         body: JSON.stringify(config),
       });
       const data = await res.json();
-      if (data.error) setError(JSON.stringify(data.details ?? data.message));
-      else { setGenerated(data.data); setPreviewSrc(data.data.imageStoragePath); }
+      if (!res.ok || data.error) throw new Error(JSON.stringify(data.details ?? data.message));
+      setGenerated(data.data); setPreviewSrc(data.data.imageStoragePath);
     } catch (err) { setError(err instanceof Error ? err.message : "Unknown error"); }
     finally { setGenerating(false); }
   };
