@@ -83,9 +83,9 @@ export async function generatePrintLayout(config: PrintLayoutConfig): Promise<Bu
 
           if (displayText) {
             const textSvg = Buffer.from(
-              `<svg width="${cellWidth}" height="30">
+              `<svg xmlns="http://www.w3.org/2000/svg" width="${cellWidth}" height="30">
                 <text x="50%" y="18"
-                  font-family="Arial, sans-serif"
+                  font-family="sans-serif"
                   font-size="11"
                   fill="#333333"
                   text-anchor="middle">
