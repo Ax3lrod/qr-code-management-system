@@ -54,7 +54,7 @@ export function generateQRSVG(record: QRRecord): string {
   // Standard quiet zone = 4 modules; we never go below that.
   let pad = 4;
   if (record.overallShape === 'circle') {
-    pad = Math.max(4, Math.ceil(size * 0.13));
+    pad = Math.max(4, Math.ceil(size * 0.22));
   } else if (record.overallShape === 'rounded-rectangle') {
     pad = Math.max(4, Math.ceil(size * 0.05));
   }
@@ -132,13 +132,13 @@ export async function generateQRImageBuffer(record: QRRecord): Promise<Buffer> {
   // Apply shape mask — this clips the already-padded image so no QR data is lost
   if (record.overallShape === 'circle') {
     const circleSvg = Buffer.from(
-      `<svg viewBox="0 0 ${sizePixels} ${sizePixels}"><circle cx="${sizePixels / 2}" cy="${sizePixels / 2}" r="${sizePixels / 2}" /></svg>`
+      `<svg width="${sizePixels}" height="${sizePixels}" viewBox="0 0 ${sizePixels} ${sizePixels}"><circle cx="${sizePixels / 2}" cy="${sizePixels / 2}" r="${sizePixels / 2}" /></svg>`
     );
     image = image.composite([{ input: circleSvg, blend: 'dest-in' }]);
   } else if (record.overallShape === 'rounded-rectangle') {
     const r = Math.floor(sizePixels * 0.1);
     const rectSvg = Buffer.from(
-      `<svg viewBox="0 0 ${sizePixels} ${sizePixels}"><rect x="0" y="0" width="${sizePixels}" height="${sizePixels}" rx="${r}" ry="${r}" /></svg>`
+      `<svg width="${sizePixels}" height="${sizePixels}" viewBox="0 0 ${sizePixels} ${sizePixels}"><rect x="0" y="0" width="${sizePixels}" height="${sizePixels}" rx="${r}" ry="${r}" /></svg>`
     );
     image = image.composite([{ input: rectSvg, blend: 'dest-in' }]);
   }
