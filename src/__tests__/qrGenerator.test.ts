@@ -167,7 +167,7 @@ describe('generateQRSVG (spec §3.1 customization)', () => {
     expect(svg).not.toContain('fill="#ffffff00"');
   });
 
-  it('circle shape uses more padding than square (bigger viewBox)', () => {
+  it('circle shape keeps the QR close to square scale', () => {
     const svgSquare = generateQRSVG({ ...baseRecord, overallShape: 'square' });
     const svgCircle = generateQRSVG({ ...baseRecord, overallShape: 'circle' });
     // Extract viewBox values
@@ -178,5 +178,8 @@ describe('generateQRSVG (spec §3.1 customization)', () => {
     const [, , wSquare] = getViewBox(svgSquare);
     const [, , wCircle] = getViewBox(svgCircle);
     expect(wCircle).toBeGreaterThan(wSquare);
+    // Circle padding is intentionally modest: the QR should fill roughly 80%
+    // of the output, rather than shrinking to roughly two-thirds.
+    expect(wCircle / wSquare).toBeLessThan(1.3);
   });
 });
