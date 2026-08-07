@@ -100,8 +100,8 @@ export async function generatePrintLayout(config: PrintLayoutConfig): Promise<Bu
               
               composites.push({
                 input: Buffer.from(svgPath),
-                top: y + qrSize + 4,
-                left: Math.max(margin + col * (cellWidth + margin), textX),
+                top: Math.round(y + qrSize + 4),
+                left: Math.round(Math.max(margin + col * (cellWidth + margin), textX)),
               });
             } catch (err) {
               console.error("Failed to render text to SVG:", err);
