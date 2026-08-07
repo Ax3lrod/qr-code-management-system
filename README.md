@@ -122,7 +122,7 @@ All error responses follow: `{ "error": true, "code": "...", "message": "...", "
 | GET | `/api/qr/:uniqueCode` | None | `QRRecord` | Retrieves full details of a specific QR code. |
 | PATCH| `/api/qr/:uniqueCode` | `UpdateQRDto` (Partial QR attributes) | `QRRecord` | Partially updates a QR code (e.g. changing label or URL). |
 | DELETE| `/api/qr/:uniqueCode`| None | `{ success: true, message: string }` | Hard deletes a QR code from the database permanently. |
-| POST | `/api/qr/:code/activate`| None | `{ success: true, message: string }` | Toggles the soft-delete `isActive` state of a QR code. |
+| POST | `/api/qr/:code/activate`| `{ isActive: boolean }` | `{ success: true, message: string }` | Toggles the soft-delete `isActive` state of a QR code. |
 | GET | `/verify/:uniqueCode`| None | Redirects OR `{ status: 'verified', ... }` (if JSON) | Logs scan (IP, UA) and increments count. Redirects to original URL. |
 | POST | `/api/qr/upload-logo`| `FormData` with `file` (image) | `{ url: string }` | Uploads an image to Cloudinary to be used as a logo. |
 | POST | `/api/qr/print-layout`| `{ paperSize, columns, rows, qrCodes: string[], margin, padding, showLabel, showUniqueCode }` | Binary PNG Image | Generates the composited sticker sheet print layout. |
