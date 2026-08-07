@@ -1,8 +1,21 @@
 # TalentYug QR Code Management System
 
+> **Developed by Aryasatya Alaauddin** for the **TalentYug Backend Developer Technical Assessment**.
+
 A production-ready QR Code Generator and Management System built with Next.js, featuring highly customizable QR codes, unique tracking (QUC), print layout generation, and scan analytics.
 
 ## Tech Stack
+
+<div align="left">
+  <img src="https://img.shields.io/badge/Next.js-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/MongoDB-4EA94B?style=for-the-badge&logo=mongodb&logoColor=white" alt="MongoDB" />
+  <img src="https://img.shields.io/badge/Supabase-3ECF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Vitest-6E9F18?style=for-the-badge&logo=vitest&logoColor=white" alt="Vitest" />
+  <img src="https://img.shields.io/badge/Cloudinary-3448C5?style=for-the-badge&logo=cloudinary&logoColor=white" alt="Cloudinary" />
+</div>
+<br />
 
 - **Framework**: Next.js 14+ (App Router) — For robust server-side rendering, API routes, and React components.
 - **Language**: TypeScript (strict) — To ensure type safety, fewer runtime errors, and better developer experience.
